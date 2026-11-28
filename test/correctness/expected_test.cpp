@@ -170,7 +170,7 @@ namespace
     {
         {
             const minstd::expected<tracked, parse_error> value(tracked(5));
-            const minstd::expected<tracked, parse_error> error(minstd::unexpected(parse_error::BAD_CHECKSUM));
+            const minstd::expected<tracked, parse_error> error{minstd::unexpected(parse_error::BAD_CHECKSUM)};
 
             minstd::expected<tracked, parse_error> value_copy(value);
             const minstd::expected<tracked, parse_error> error_copy(error);
@@ -190,7 +190,7 @@ namespace
     {
         {
             minstd::expected<tracked, parse_error> result(tracked(1));
-            const minstd::expected<tracked, parse_error> error(minstd::unexpected(parse_error::TOO_SHORT));
+            const minstd::expected<tracked, parse_error> error{minstd::unexpected(parse_error::TOO_SHORT)};
             const minstd::expected<tracked, parse_error> other(tracked(2));
 
             result = error;
@@ -215,7 +215,7 @@ namespace
     TEST(ExpectedTests, VoidExpectedIsSuccessOrAnError)
     {
         const minstd::expected<void, parse_error> success;
-        const minstd::expected<void, parse_error> failure(minstd::unexpected(parse_error::BAD_CHECKSUM));
+        const minstd::expected<void, parse_error> failure{minstd::unexpected(parse_error::BAD_CHECKSUM)};
 
         CHECK_TRUE(success.has_value());
         CHECK_TRUE(static_cast<bool>(success));
