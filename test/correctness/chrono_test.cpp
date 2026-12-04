@@ -6,6 +6,8 @@
 
 #include <chrono>
 
+#include <stdint.h>
+
 namespace
 {
 
@@ -18,6 +20,59 @@ namespace
 
     using namespace minstd::literals::chrono_literals;
     using namespace minstd::chrono;
+
+    //  Everything a duration or a time point does can be done at compile time, as in C++20.
+
+    struct test_clock
+    {
+        using duration = milliseconds;
+        using rep = duration::rep;
+        using period = duration::period;
+        using time_point = minstd::chrono::time_point<test_clock>;
+    };
+
+    using test_time = test_clock::time_point;
+
+    constexpr milliseconds Changed(milliseconds value)
+    {
+        value += 6ms;
+        value -= 1ms;
+        value *= 4;
+        value /= 2;
+        value %= 7;
+        value %= 5ms;
+        ++value;
+        value++;
+        --value;
+        value--;
+
+        return value;
+    }
+
+    constexpr test_time Moved(test_time when)
+    {
+        when += 10ms;
+        when -= 3ms;
+
+        return when;
+    }
+
+    static_assert(milliseconds{}.count() == 0);
+    static_assert(Changed(5ms) == 1ms);
+    static_assert((milliseconds::max().count() == INT64_MAX) && (milliseconds::min().count() == INT64_MIN));
+    static_assert((duration_values<int64_t>::max() == INT64_MAX) && (duration_values<int64_t>::min() == INT64_MIN));
+
+    static_assert(test_time().time_since_epoch() == 0ms);
+    static_assert(test_time(5ms).time_since_epoch() == 5ms);
+    static_assert(Moved(test_time(5ms)) == test_time(12ms));
+    static_assert((test_time(5ms) + 10ms == test_time(15ms)) && (10ms + test_time(5ms) == test_time(15ms)));
+    static_assert((test_time(5ms) - 2ms == test_time(3ms)) && (test_time(15ms) - test_time(5ms) == 10ms));
+    static_assert((test_time(1ms) < test_time(2ms)) && (test_time(2ms) > test_time(1ms)) && (test_time(1ms) <= test_time(1ms)));
+    static_assert((test_time(1ms) >= test_time(1ms)) && (test_time(1ms) != test_time(2ms)));
+    static_assert(test_time::max().time_since_epoch() == milliseconds::max());
+    static_assert(test_time::min().time_since_epoch() == milliseconds::min());
+    static_assert(time_point_cast<seconds>(test_time(2500ms)).time_since_epoch() == 2s);
+    static_assert(test_time(time_point<test_clock, seconds>(3s)) == test_time(3000ms));
 
     TEST(ChronoTests, DurationTests)
     {
