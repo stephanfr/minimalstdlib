@@ -10,6 +10,7 @@
 #include <expected>
 #include <forward_list>
 #include <list>
+#include <result>
 #include <lockfree/spsc_queue>
 #include <vector>
 
@@ -223,6 +224,49 @@ namespace
         (void)value.error();
         (void)success.error();
         CHECK_EQUAL(3, g_failure_event.call_count);
+        STRCMP_EQUAL("invalid_expected_access", g_failure_event.reason);
+    }
+
+    TEST(FailurePolicyTests, DereferencingAFailureIsReported)
+    {
+        struct pair_of_values
+        {
+            uint32_t first_;
+            uint32_t second_;
+        };
+
+        enum class code : uint32_t
+        {
+            SUCCESS = 0,
+            FAILED,
+        };
+
+        uint32_t referent = 5U;
+        const minstd::expected<pair_of_values, uint32_t> value(pair_of_values{1U, 2U});
+        const minstd::expected<pair_of_values, uint32_t> error(minstd::unexpected(7U));
+        minstd::expected<pair_of_values, uint32_t> changeable_error(minstd::unexpected(7U));
+        const minstd::expected<void, uint32_t> void_error(minstd::unexpected(7U));
+        const minstd::value_result<code, uint32_t> value_result_error(minstd::unexpected(code::FAILED));
+        const minstd::reference_result<code, uint32_t> reference(referent);
+        const minstd::reference_result<code, uint32_t> reference_error(minstd::unexpected(code::FAILED));
+
+        (void)*value;
+        (void)value->first_;
+        (void)*reference;
+        (void)*reference.operator->();
+        CHECK_EQUAL(0, g_failure_event.call_count);
+
+        (void)*error;
+        (void)error->first_;
+        (void)*minstd::move(error);
+        (void)*changeable_error;
+        (void)changeable_error->first_;
+        (void)*minstd::move(changeable_error);
+        *void_error;
+        (void)*value_result_error;
+        (void)reference_error.operator*();
+        (void)reference_error.operator->();
+        CHECK_EQUAL(10, g_failure_event.call_count);
         STRCMP_EQUAL("invalid_expected_access", g_failure_event.reason);
     }
 

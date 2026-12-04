@@ -138,16 +138,24 @@ DEP_FILES := $(CORRECTNESS_OBJ:.o=.d) \
 # ---------------------------------------------------------------------------
 # Phony targets
 # ---------------------------------------------------------------------------
-.PHONY: test test-correctness test-failure-modes test-config-matrix test-performance test-performance-comparison test-performance-host-std test-soak test-coverage clean_test test-correctness-asan test-correctness-tsan test-correctness-clang
+.PHONY: test test-correctness test-compile-checks test-failure-modes test-config-matrix test-performance test-performance-comparison test-performance-host-std test-soak test-coverage clean_test test-correctness-asan test-correctness-tsan test-correctness-clang
 
 # ---------------------------------------------------------------------------
 # Aggregate targets
 # ---------------------------------------------------------------------------
 test: test-correctness test-performance test-soak
 
-test-correctness: lib $(CORRECTNESS_EXE) $(LOCKFREE_CORRECTNESS_EXE)
+test-correctness: lib $(CORRECTNESS_EXE) $(LOCKFREE_CORRECTNESS_EXE) test-compile-checks
 	./$(CORRECTNESS_EXE)
 	./$(LOCKFREE_CORRECTNESS_EXE)
+
+#  Code that must not compile
+COMPILE_CHECKS := $(wildcard test/compile_checks/*.cpp)
+
+test-compile-checks:
+	@for file in $(COMPILE_CHECKS); do \
+		test/compile_checks/run_compile_checks.sh $$file $(CC) $(INCLUDE_DIRS) $(CPP_FLAGS) -Werror=unused-result || exit 1; \
+	done
 
 #  allocator_may_return_null: the allocator model asks malloc-backed resources for impossible sizes and expects
 #      nullptr, as malloc returns; by default the sanitizers abort on such a request instead.

@@ -7,7 +7,8 @@
 //  The C++23 std::expected and std::unexpected, with these differences, since there are no exceptions:
 //
 //      - There is no bad_expected_access.  value() on an error calls invalid_expected_access(), which traps.
-//      - error() on a value, undefined for std::expected, is reported the same way.
+//      - error() on a value, and * or -> on an error, undefined for std::expected, are reported the same way.
+//      - It is [[nodiscard]]: a result must be used, or cast to void to discard it on purpose.
 //      - The function given to and_then or or_else may also return a class derived from expected.  That class
 //        needs the constructor taking unexpect (for and_then), or in_place (for or_else on a value).
 //
@@ -240,7 +241,7 @@ namespace MINIMAL_STD_NAMESPACE
     unexpected(E) -> unexpected<E>;
 
     template <typename T, typename E>
-    class expected
+    class [[nodiscard]] expected
     {
         static_assert(expected_detail::valid_value<T>, "T cannot be used as a value type");
         static_assert(expected_detail::valid_error<E>, "E cannot be used as an error type");
@@ -505,35 +506,39 @@ namespace MINIMAL_STD_NAMESPACE
             return has_value_;
         }
 
-        //  operator-> and operator* are unchecked: has_value() must be true.
-
         constexpr T *operator->() noexcept
         {
+            require_value();
             return __builtin_addressof(value_);
         }
 
         constexpr const T *operator->() const noexcept
         {
+            require_value();
             return __builtin_addressof(value_);
         }
 
         constexpr T &operator*() & noexcept
         {
+            require_value();
             return value_;
         }
 
         constexpr const T &operator*() const & noexcept
         {
+            require_value();
             return value_;
         }
 
         constexpr T &&operator*() && noexcept
         {
+            require_value();
             return minstd::move(value_);
         }
 
         constexpr const T &&operator*() const && noexcept
         {
+            require_value();
             return minstd::move(value_);
         }
 
@@ -984,7 +989,7 @@ namespace MINIMAL_STD_NAMESPACE
 
     template <typename T, typename E>
         requires is_void_v<T>
-    class expected<T, E>
+    class [[nodiscard]] expected<T, E>
     {
         static_assert(expected_detail::valid_error<E>, "E cannot be used as an error type");
 
@@ -1190,10 +1195,9 @@ namespace MINIMAL_STD_NAMESPACE
             return has_value_;
         }
 
-        //  Unchecked: has_value() must be true.
-
         constexpr void operator*() const noexcept
         {
+            require_value();
         }
 
         constexpr void value() const &
