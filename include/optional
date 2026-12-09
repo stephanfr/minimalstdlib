@@ -25,11 +25,16 @@ namespace MINIMAL_STD_NAMESPACE
     class optional
     {
     public:
-        optional()
+        constexpr optional()
             : has_value_(false),
               dummy_(0)
         {
         }
+
+        //  Trivial for a trivial T, as in std::optional: such an optional can be a compile-time constant
+
+        constexpr optional(const optional &) requires is_trivially_copy_constructible_v<T> = default;
+        constexpr optional(optional &&) requires is_trivially_move_constructible_v<T> = default;
 
         optional(const optional &optional_to_copy)
             : has_value_(false),
@@ -51,25 +56,26 @@ namespace MINIMAL_STD_NAMESPACE
             }
         }
 
-        optional(nullopt_t) noexcept
+        constexpr optional(nullopt_t) noexcept
             : has_value_(false),
               dummy_(0)
         {
         }
 
-        optional(const T &value)
-            : has_value_(false),
-              dummy_(0)
+        constexpr optional(const T &value)
+            : has_value_(true),
+              value_(value)
         {
-            construct_value(value);
         }
 
         template <class... Args, enable_if_t<is_constructible_v<T, Args...>, int> = 0>
-        explicit optional(Args &&...args)
-            : has_value_(true)
+        constexpr explicit optional(Args &&...args)
+            : has_value_(true),
+              value_(minstd::forward<Args>(args)...)
         {
-            new (&value_) T(minstd::forward<Args>(args)...);
         }
+
+        constexpr ~optional() requires is_trivially_destructible_v<T> = default;
 
         ~optional()
         {

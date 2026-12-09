@@ -38,6 +38,16 @@ extern unsigned *__get_ctype_table()
     return __seven_bit_ascii_ctype_table;
 }
 
+//  Defined in another file: what that file sees as each default
+
+namespace format_defaults_elsewhere
+{
+    const minstd::arg_format_options &integer();
+    const minstd::arg_format_options &floating_point();
+    const minstd::arg_format_options &string();
+    const minstd::arg_format_options &pointer();
+}
+
 namespace
 {
 
@@ -463,5 +473,95 @@ namespace
         STRCMP_EQUAL("0X00000000000A3348", minstd::format(buffer, "{}", pointer).c_str()); //  the default is unchanged
         STRCMP_EQUAL("             0XA3348", minstd::format(buffer, "{:>20}", pointer).c_str());
         STRCMP_EQUAL("******0XA3348*******", minstd::format(buffer, "{:*^20}", pointer).c_str());
+    }
+
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-variable"
+    TEST_GROUP (FormatDefaultsTests)
+    {
+    };
+#pragma GCC diagnostic pop
+
+    using arg_format_options = minstd::arg_format_options;
+    using align = arg_format_options::align;
+    using sign_treatment = arg_format_options::sign_treatment;
+
+    template <typename T>
+    using default_for = fmt_formatters::default_format<T, arg_format_options>;
+
+    template <typename V>
+    void CheckField(const char *what, const minstd::optional<V> &expected, const minstd::optional<V> &actual)
+    {
+        CHECK_EQUAL_TEXT(expected.has_value(), actual.has_value(), what);
+
+        if (expected.has_value() && actual.has_value())
+        {
+            CHECK_EQUAL_TEXT(static_cast<int64_t>(expected.value()), static_cast<int64_t>(actual.value()), what);
+        }
+    }
+
+    template <typename T>
+    void CheckDefault(const char *type, const arg_format_options &expected)
+    {
+        const arg_format_options &actual = default_for<T>::format();
+        minstd::fixed_string<64> what;
+
+        CheckField(minstd::format(what, "{} width", type).c_str(), expected.width(), actual.width());
+        CheckField(minstd::format(what, "{} precision", type).c_str(), expected.precision(), actual.precision());
+        CheckField(minstd::format(what, "{} fill", type).c_str(), expected.fill(), actual.fill());
+        CheckField(minstd::format(what, "{} alignment", type).c_str(), expected.alignment(), actual.alignment());
+        CheckField(minstd::format(what, "{} alt", type).c_str(), expected.alt(), actual.alt());
+        CheckField(minstd::format(what, "{} sign", type).c_str(), expected.sign(), actual.sign());
+        CheckField(minstd::format(what, "{} zero fill", type).c_str(), expected.zero_fill(), actual.zero_fill());
+        CheckField(minstd::format(what, "{} type", type).c_str(), expected.type_specifier(), actual.type_specifier());
+        CheckField(minstd::format(what, "{} base", type).c_str(), expected.integer_base(), actual.integer_base());
+    }
+
+    TEST(FormatDefaultsTests, EveryFileSharesOneObjectForEachDefault)
+    {
+        POINTERS_EQUAL(&default_for<const int32_t>::format(), &format_defaults_elsewhere::integer());
+        POINTERS_EQUAL(&default_for<const double>::format(), &format_defaults_elsewhere::floating_point());
+        POINTERS_EQUAL(&default_for<const char *>::format(), &format_defaults_elsewhere::string());
+        POINTERS_EQUAL(&default_for<const void *>::format(), &format_defaults_elsewhere::pointer());
+    }
+
+    TEST(FormatDefaultsTests, IntegersAreRightAlignedDecimalsSignedOnlyWhenNegative)
+    {
+        constexpr arg_format_options integer({}, {}, ' ', align::right, {}, sign_treatment::minus, {}, {}, 10);
+
+        CheckDefault<const uint64_t>("uint64_t", integer);
+        CheckDefault<const int64_t>("int64_t", integer);
+        CheckDefault<const uint32_t>("uint32_t", integer);
+        CheckDefault<const int32_t>("int32_t", integer);
+        CheckDefault<const uint16_t>("uint16_t", integer);
+        CheckDefault<const int16_t>("int16_t", integer);
+        CheckDefault<const uint8_t>("uint8_t", integer);
+        CheckDefault<const int8_t>("int8_t", integer);
+    }
+
+    TEST(FormatDefaultsTests, FloatingPointIsRightAlignedWithFourDecimals)
+    {
+        constexpr arg_format_options floating_point({}, 4, ' ', align::right, {}, sign_treatment::minus, {}, {}, 10);
+
+        CheckDefault<const float>("float", floating_point);
+        CheckDefault<const double>("double", floating_point);
+    }
+
+    TEST(FormatDefaultsTests, TextAndBooleansAreLeftAligned)
+    {
+        constexpr arg_format_options text({}, {}, ' ', align::left, {}, {}, {}, {}, {});
+
+        CheckDefault<const char>("char", text);
+        CheckDefault<const char *>("char *", text);
+        CheckDefault<const minstd::string &>("string", text);
+        CheckDefault<const minstd::string_view &>("string_view", text);
+        CheckDefault<const bool>("bool", text);
+    }
+
+    TEST(FormatDefaultsTests, PointersAreSixteenZeroFilledUpperCaseHexDigitsAfterTheirPrefix)
+    {
+        constexpr arg_format_options pointer(18, {}, ' ', align::left, true, {}, true, 'X', 16);
+
+        CheckDefault<const void *>("void *", pointer);
     }
 }

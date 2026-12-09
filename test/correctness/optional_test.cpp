@@ -469,4 +469,34 @@ namespace
         CHECK(!(empty1 != minstd::nullopt));
         CHECK(!(minstd::nullopt != empty1));
     }
+
+    TEST(OptionalTests, ATrivialValueMakesATrivialOptional)
+    {
+        CHECK_TRUE(minstd::is_trivially_copy_constructible_v<minstd::optional<uint32_t>>);
+        CHECK_TRUE(minstd::is_trivially_move_constructible_v<minstd::optional<uint32_t>>);
+        CHECK_TRUE(minstd::is_trivially_destructible_v<minstd::optional<uint32_t>>);
+        CHECK_TRUE(minstd::is_trivially_copy_constructible_v<minstd::optional<test_element>>);
+        CHECK_TRUE(minstd::is_trivially_destructible_v<minstd::optional<test_element>>);
+
+        CHECK_FALSE(minstd::is_trivially_copy_constructible_v<minstd::optional<lifecycle_probe>>);
+        CHECK_FALSE(minstd::is_trivially_move_constructible_v<minstd::optional<lifecycle_probe>>);
+        CHECK_FALSE(minstd::is_trivially_destructible_v<minstd::optional<lifecycle_probe>>);
+    }
+
+    TEST(OptionalTests, ATrivialOptionalCanBeAConstant)
+    {
+        constexpr minstd::optional<uint32_t> empty;
+        constexpr minstd::optional<uint32_t> none(minstd::nullopt);
+        constexpr minstd::optional<uint32_t> seven(7u);
+        constexpr minstd::optional<uint32_t> converted(9);
+        constexpr minstd::optional<uint32_t> copied(seven);
+        constexpr minstd::optional<uint32_t> moved(minstd::move(minstd::optional<uint32_t>(11u)));
+
+        CHECK_FALSE(empty.has_value());
+        CHECK_FALSE(none.has_value());
+        CHECK_EQUAL(7u, seven.value());
+        CHECK_EQUAL(9u, converted.value());
+        CHECK_EQUAL(7u, copied.value());
+        CHECK_EQUAL(11u, moved.value());
+    }
 }

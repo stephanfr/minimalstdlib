@@ -25,6 +25,8 @@
 //          return header(data);
 //      }
 //
+//      Each is [[nodiscard]], as expected is: cast a result to void to discard it on purpose.
+//
 //      and_then and or_else take functions returning any of these.  and_then keeps the error type and or_else the
 //      value type:  parse(data, length).and_then(validate), where validate returns a value_result<parse_code, U>.
 //      Each also converts from the plain expected with its value and error types, which transform and
@@ -53,7 +55,7 @@ namespace MINIMAL_STD_NAMESPACE
     };
 
     template <result_code_enum ResultCode>
-    class status_result : public expected<void, ResultCode>
+    class [[nodiscard]] status_result : public expected<void, ResultCode>
     {
     private:
         using base_type = expected<void, ResultCode>;
@@ -82,7 +84,7 @@ namespace MINIMAL_STD_NAMESPACE
     using simple_result = status_result<simple_success_or_failure>;
 
     template <result_code_enum ResultCode, typename T>
-    class value_result : public expected<T, ResultCode>
+    class [[nodiscard]] value_result : public expected<T, ResultCode>
     {
     private:
         using base_type = expected<T, ResultCode>;
@@ -118,7 +120,7 @@ namespace MINIMAL_STD_NAMESPACE
     //  A failure takes its information alongside the code:  return {minstd::unexpected(code), info};
 
     template <result_code_enum ResultCode, typename T, typename ErrorInfo>
-    class value_result_with_error_info : public expected<T, coded_error<ResultCode, ErrorInfo>>
+    class [[nodiscard]] value_result_with_error_info : public expected<T, coded_error<ResultCode, ErrorInfo>>
     {
     private:
         using base_type = expected<T, coded_error<ResultCode, ErrorInfo>>;
@@ -173,7 +175,7 @@ namespace MINIMAL_STD_NAMESPACE
     //      transform pass it to their function.
 
     template <result_code_enum ResultCode, typename T>
-    class reference_result : public expected<reference_wrapper<T>, ResultCode>
+    class [[nodiscard]] reference_result : public expected<reference_wrapper<T>, ResultCode>
     {
     private:
         using base_type = expected<reference_wrapper<T>, ResultCode>;
@@ -223,8 +225,6 @@ namespace MINIMAL_STD_NAMESPACE
             return base_type::value().get();
         }
 
-        //  Unchecked, as for expected: has_value() must be true.
-
         T &operator*() const noexcept
         {
             return base_type::operator*().get();
@@ -261,7 +261,7 @@ namespace MINIMAL_STD_NAMESPACE
     //  The value is a unique_ptr, so a success may still hold nothing if the callee chose to return an empty one.
 
     template <result_code_enum ResultCode, typename T>
-    class pointer_result : public expected<unique_ptr<T>, ResultCode>
+    class [[nodiscard]] pointer_result : public expected<unique_ptr<T>, ResultCode>
     {
     private:
         using base_type = expected<unique_ptr<T>, ResultCode>;

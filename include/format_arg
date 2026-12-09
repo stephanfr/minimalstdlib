@@ -30,25 +30,25 @@ namespace MINIMAL_STD_NAMESPACE
             space
         } sign_treatment;
 
-        arg_format_options() : width_(), precision_(), fill_(), alignment_(), alt_(), sign_(), type_specifier_(), integer_base_() {}
+        constexpr arg_format_options() : width_(), precision_(), fill_(), alignment_(), alt_(), sign_(), type_specifier_(), integer_base_() {}
 
-        arg_format_options(minstd::optional<uint32_t> width,
-                           minstd::optional<uint32_t> precision,
-                           minstd::optional<char> fill,
-                           minstd::optional<align> alignment,
-                           minstd::optional<bool> alt,
-                           minstd::optional<sign_treatment> sign,
-                           minstd::optional<bool> zero_fill,
-                           minstd::optional<char> type_specifier,
-                           minstd::optional<uint32_t> integer_base) : width_(width),
-                                                                      precision_(precision),
-                                                                      fill_(fill),
-                                                                      alignment_(alignment),
-                                                                      alt_(alt),
-                                                                      sign_(sign),
-                                                                      zero_fill_(zero_fill),
-                                                                      type_specifier_(type_specifier),
-                                                                      integer_base_(integer_base) {}
+        constexpr arg_format_options(minstd::optional<uint32_t> width,
+                                     minstd::optional<uint32_t> precision,
+                                     minstd::optional<char> fill,
+                                     minstd::optional<align> alignment,
+                                     minstd::optional<bool> alt,
+                                     minstd::optional<sign_treatment> sign,
+                                     minstd::optional<bool> zero_fill,
+                                     minstd::optional<char> type_specifier,
+                                     minstd::optional<uint32_t> integer_base) : width_(width),
+                                                                                precision_(precision),
+                                                                                fill_(fill),
+                                                                                alignment_(alignment),
+                                                                                alt_(alt),
+                                                                                sign_(sign),
+                                                                                zero_fill_(zero_fill),
+                                                                                type_specifier_(type_specifier),
+                                                                                integer_base_(integer_base) {}
 
         arg_format_options(const arg_format_options &other) = delete;
         arg_format_options(arg_format_options &&other) = delete;
