@@ -9,6 +9,7 @@
 #include <avl_tree>
 #include <expected>
 #include <forward_list>
+#include <inplace_vector>
 #include <list>
 #include <result>
 #include <lockfree/spsc_queue>
@@ -288,6 +289,27 @@ namespace
         STRCMP_EQUAL("allocation_failure", g_failure_event.reason);
         STRCMP_EQUAL("MINIMAL_STD_OUT_OF_MEMORY", g_failure_event.message);
         CHECK(contains_text(g_failure_event.file, "include/lockfree/spsc_queue"));
+    }
+
+    TEST(FailurePolicyTests, InplaceVectorIgnoresAddingWhenFullAndRemovingWhenEmpty)
+    {
+        minstd::inplace_vector<uint32_t, 2> v;
+
+        v.push_back(1u);
+        v.push_back(2u);
+        v.push_back(3u);
+
+        CHECK_EQUAL(1, g_failure_event.call_count);
+        STRCMP_EQUAL("contract_violation", g_failure_event.reason);
+        CHECK(contains_text(g_failure_event.file, "include/inplace_vector"));
+        CHECK_EQUAL(2u, v.size());
+        CHECK_EQUAL(2u, v.back());
+
+        v.clear();
+        v.pop_back();
+
+        CHECK_EQUAL(2, g_failure_event.call_count);
+        CHECK_TRUE(v.empty());
     }
 
     TEST(FailurePolicyTests, VectorEmplaceBackWhenFullDoesNotOverflow)
