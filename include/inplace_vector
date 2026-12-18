@@ -1,0 +1,158 @@
+// Copyright 2026 Stephan Friedl. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+#pragma once
+
+#include "minstdconfig.h"
+
+#include <stddef.h>
+
+#include "array"
+#include "functional"
+#include "type_traits"
+
+namespace MINIMAL_STD_NAMESPACE
+{
+    //
+    //  Up to CAPACITY elements held in the object itself, as C++26's std::inplace_vector, so it never allocates.
+    //      Adding to a full one or removing from an empty one is a contract violation, as for vector: under a failure
+    //      policy that returns, the call does nothing.  Every slot holds a T, so a removed element is never
+    //      destroyed, and T must be trivially destructible.
+    //
+
+    template <typename T, size_t CAPACITY>
+    class inplace_vector
+    {
+        static_assert(is_trivially_destructible_v<T>);
+
+    public:
+        using value_type = T;
+        using size_type = size_t;
+        using reference = T &;
+        using const_reference = const T &;
+
+        //  Iterators compare equal by position alone, so compare only those of one vector.
+
+        class const_iterator
+        {
+        public:
+            const_iterator(const inplace_vector &vector, size_type index) noexcept
+                : vector_(vector),
+                  index_(index)
+            {
+            }
+
+            const_reference operator*() const noexcept
+            {
+                return vector_.get()[index_];
+            }
+
+            const_iterator &operator++() noexcept
+            {
+                index_++;
+                return *this;
+            }
+
+            bool operator==(const const_iterator &other) const noexcept
+            {
+                return index_ == other.index_;
+            }
+
+        private:
+            reference_wrapper<const inplace_vector> vector_;
+            size_type index_;
+        };
+
+        static constexpr size_type capacity() noexcept
+        {
+            return CAPACITY;
+        }
+
+        static constexpr size_type max_size() noexcept
+        {
+            return CAPACITY;
+        }
+
+        constexpr size_type size() const noexcept
+        {
+            return size_;
+        }
+
+        constexpr bool empty() const noexcept
+        {
+            return size_ == 0;
+        }
+
+        constexpr void push_back(const T &value) noexcept
+        {
+            MINIMAL_STD_ASSERT(size_ < CAPACITY);
+
+            if (size_ < CAPACITY)
+            {
+                elements_[size_++] = value;
+            }
+        }
+
+        constexpr void pop_back() noexcept
+        {
+            MINIMAL_STD_ASSERT(size_ > 0);
+
+            if (size_ > 0)
+            {
+                size_--;
+            }
+        }
+
+        constexpr void clear() noexcept
+        {
+            size_ = 0;
+        }
+
+        //  'index' must be below size(), as the vector must not be empty for front() and back().
+
+        constexpr reference operator[](size_type index) noexcept
+        {
+            return elements_[index];
+        }
+
+        constexpr const_reference operator[](size_type index) const noexcept
+        {
+            return elements_[index];
+        }
+
+        constexpr reference front() noexcept
+        {
+            return elements_[0];
+        }
+
+        constexpr const_reference front() const noexcept
+        {
+            return elements_[0];
+        }
+
+        constexpr reference back() noexcept
+        {
+            return elements_[size_ - 1];
+        }
+
+        constexpr const_reference back() const noexcept
+        {
+            return elements_[size_ - 1];
+        }
+
+        const_iterator begin() const noexcept
+        {
+            return const_iterator(*this, 0);
+        }
+
+        const_iterator end() const noexcept
+        {
+            return const_iterator(*this, size_);
+        }
+
+    private:
+        array<T, CAPACITY> elements_;
+        size_type size_ = 0;
+    };
+}
