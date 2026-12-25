@@ -43,7 +43,7 @@ namespace MINIMAL_STD_NAMESPACE
         typedef value_type *iterator;
         typedef const value_type *const_iterator;
 
-        void fill(const value_type &value)
+        constexpr void fill(const value_type &value)
         {
             for (size_t i = 0; i < NUM_ELEMENTS; i++)
             {
@@ -51,7 +51,7 @@ namespace MINIMAL_STD_NAMESPACE
             }
         }
 
-        bool operator==(const array &rhs) const
+        constexpr bool operator==(const array &rhs) const
         {     
             for (size_t i = 0; i < NUM_ELEMENTS; i++)
             {
@@ -64,32 +64,32 @@ namespace MINIMAL_STD_NAMESPACE
             return true;
         }
 
-        iterator begin() noexcept
+        constexpr iterator begin() noexcept
         {
             return iterator(data());
         }
 
-        const_iterator begin() const noexcept
+        constexpr const_iterator begin() const noexcept
         {
             return const_iterator(data());
         }
 
-        iterator end() noexcept
+        constexpr iterator end() noexcept
         {
             return iterator(data() + NUM_ELEMENTS);
         }
 
-        const_iterator end() const noexcept
+        constexpr const_iterator end() const noexcept
         {
             return const_iterator(data() + NUM_ELEMENTS);
         }
 
-        const_iterator cbegin() const noexcept
+        constexpr const_iterator cbegin() const noexcept
         {
             return const_iterator(data());
         }
 
-        const_iterator cend() const noexcept
+        constexpr const_iterator cend() const noexcept
         {
             return const_iterator(data() + NUM_ELEMENTS);
         }
@@ -104,7 +104,7 @@ namespace MINIMAL_STD_NAMESPACE
             return NUM_ELEMENTS;
         }
 
-        bool empty() const noexcept
+        constexpr bool empty() const noexcept
         {
             return size() == 0;
         }
@@ -119,7 +119,7 @@ namespace MINIMAL_STD_NAMESPACE
             return elements_[index];
         }
 
-        reference at(size_t index)
+        constexpr reference at(size_t index)
         {
             return elements_[index];
         }
@@ -129,7 +129,7 @@ namespace MINIMAL_STD_NAMESPACE
             return elements_[index];
         }
 
-        reference front() noexcept
+        constexpr reference front() noexcept
         {
             return elements_[(size_t)0];
         }
@@ -139,7 +139,7 @@ namespace MINIMAL_STD_NAMESPACE
             return elements_[(size_t)0];
         }
 
-        reference back() noexcept
+        constexpr reference back() noexcept
         {
             return elements_[NUM_ELEMENTS - 1];
         }
@@ -149,12 +149,12 @@ namespace MINIMAL_STD_NAMESPACE
             return elements_[NUM_ELEMENTS - 1];
         }
 
-        pointer data() noexcept
+        constexpr pointer data() noexcept
         {
             return static_cast<pointer>(elements_);
         }
 
-        const_pointer data() const noexcept
+        constexpr const_pointer data() const noexcept
         {
             return static_cast<const_pointer>(elements_);
         }
