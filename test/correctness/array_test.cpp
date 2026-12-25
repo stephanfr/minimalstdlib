@@ -172,6 +172,25 @@ namespace
         CHECK_EQUAL(test_array[4], 5);
     }
 
+    constexpr uint32_t sum_built_at_compile_time()
+    {
+        minstd::array<uint32_t, 4> values{};
+        uint32_t sum = 0;
+
+        values.fill(2);
+        values.front() = 1;
+        *(values.data() + 1) = 3;
+
+        for (const uint32_t value : values)
+        {
+            sum += value;
+        }
+
+        return values.empty() ? 0 : sum;
+    }
+
+    static_assert(sum_built_at_compile_time() == 8);
+
     TEST(ArrayTests, MakeArray)
     {
         minstd::array<int, 5> test_array = minstd::make_array<int>(1, 2, 3, 4, 5);
